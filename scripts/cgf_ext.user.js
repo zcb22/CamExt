@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CamGirlFinder: Direct Links + NR Links
 // @namespace    zcb_dev
-// @version      1.2
+// @version      1.3
 // @description  Makes "clean" links to sites and integrates NRTool links
 // @author       zcb22
 // @match        https://*.camgirlfinder.net/*
@@ -29,7 +29,7 @@
         'sm':  { d: 'https://streamate.com/cam/', n: '' },
         'sr':  { d: 'https://streamray.com/', n: '' },
         'sc':  { d: 'https://stripchat.com/', n: 'sc/' },
-		'xl':  { d: 'https://xlovecam.com/chat/', n: '' },
+        'xl':  { d: 'https://xlovecam.com/chat/', n: '' },
     };
 
     // Inject UI styles (vertical properties for easy editing)
@@ -75,10 +75,27 @@
     }
 
     function sync() {
-        // Bypass referral redirects: replace /out/ with direct platform URLs
-        document.querySelectorAll('a[href*="/out/"]').forEach(a => {
-            const m = a.href.match(/\/out\/([^/]+)\/([^/?#]+)/);
-            if (m && CONFIG[m[1]]) a.href = CONFIG[m[1]].d + m[2];
+        // Bypass referral redirects: replace /r/ (base64) and /out/ with direct platform URLs
+        document.querySelectorAll('a[href*="/r/"], a[href*="/out/"]').forEach(a => {
+            const rMatch = a.href.match(/\/r\/([A-Za-z0-9+/=_-]+)(?:\.[^/?#]+)?/);
+            if (rMatch) {
+                try {
+                    const b64 = rMatch[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const padded = b64.padEnd(b64.length + (4 - b64.length % 4) % 4, '=');
+                    const [plat, model] = atob(padded).split('/');
+                    if (plat && model && CONFIG[plat]) {
+                        a.href = CONFIG[plat].d + model;
+                        return;
+                    }
+                } catch (e) {
+                    // Ignore malformed base64
+                }
+            }
+
+            const outMatch = a.href.match(/\/out\/([^/]+)\/([^/?#]+)/);
+            if (outMatch && CONFIG[outMatch[1]]) {
+                a.href = CONFIG[outMatch[1]].d + outMatch[2];
+            }
         });
 
         // Main Profile Button: Inject into H1 area
@@ -132,7 +149,7 @@
         });
     }
 
-    // High-performance observer with 50ms debounce for snappy UI updates
+    // High-performance observer with debounce for snappy UI updates
     let timer;
     new MutationObserver(() => {
         clearTimeout(timer);
