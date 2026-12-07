@@ -20,7 +20,8 @@
     const TOOLS = {
         'NRTOOL': (n) => `https://nrtool.st/nrtool/history/cb/${n}`,
         'CGF':    (n) => `https://camgirlfinder.net/models/cb/${n}#1`,
-        'RECU':   (n) => `https://recu.me/performer/${n}`
+        'RECU':   (n) => `https://recu.me/performer/${n}`,
+        'CAMSMUT':   (n) => `https://camsmut.com/tag/${n}`
     };
 
     let activeModel = '';
