@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chaturbate: Extra Links
 // @namespace    zcb_dev
-// @version      1.3
+// @version      1.3.1
 // @description  Adds quick links to NRTool, CGF and RECU on Chaturbate model profile pages for easier navigation
 // @author       zcb22
 // @match        https://*.chaturbate.com/*
