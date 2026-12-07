@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NRTool: CGF Link
 // @namespace    zcb_dev
-// @version      1.2
+// @version      1.3
 // @description  Adds a CamGirlFinder link
 // @author       zcb22
 // @match        https://*.nrtool.st/nrtool/history/*/*/*
@@ -30,7 +30,7 @@
      * Main injection logic
      */
     const inject = () => {
-        //Avoid duplicate injection
+        // Avoid duplicate injection
         if (document.querySelector('.nr_cgf_link')) return;
 
         // Extract platform and model from URL safely
@@ -48,16 +48,13 @@
         if (PLATFORMS[platKey] && modelName && anchor) {
             const targetUrl = `https://camgirlfinder.net/models/${PLATFORMS[platKey]}/${encodeURIComponent(modelName)}#1`;
 
-            // Inserting the link with native styling and a small margin
-            anchor.insertAdjacentHTML('afterend', `
-				<span class="nr_cgf_link forum_link">
-					<a href="${targetUrl}" target="_blank" rel="noopener noreferrer">
-						[CGF]
-					</a>
-				</span>
+            anchor.insertAdjacentHTML('beforeend', `
+                <span class="forum_link__sep">·</span>
+                <a href="${targetUrl}" class="nr_cgf_link" target="_blank" rel="noopener noreferrer">[CGF]</a>
             `);
         }
     };
+
     // Execute immediately on document-idle
     inject();
 })();
